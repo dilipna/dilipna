@@ -9,9 +9,9 @@
 
 I find the numbers LLM serving systems get quietly wrong (routing on stale latency, metrics that hide a stall, benchmarks that disagree about what "latency" means), prove it with a test or a measurement, and fix it upstream.
 
-**2 merged PRs in the vLLM project's [AIBrix](https://github.com/vllm-project/aibrix) gateway** · open work in vLLM, Ray, GuideLLM · [case studies](https://github.com/dilipna/llm-serving-case-studies)
+**16 merged PRs** at Temporal, Reflex, Prime Intellect, DBOS, Oumi, SingleStore, ClickHouse, Weights & Biases and the vLLM project · [case studies](https://github.com/dilipna/llm-serving-case-studies)
 
-[Portfolio](https://dilip-portfolio-one.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/dilip-n-ab1091417/) · [Email](mailto:email-removed)
+[Portfolio](https://dilip-portfolio-one.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/dilip-n-ab1091417/)
 
 </div>
 
@@ -21,18 +21,24 @@ I find the numbers LLM serving systems get quietly wrong (routing on stale laten
 
 | Project | What was wrong | Status |
 |---|---|---|
-| **[AIBrix](https://github.com/vllm-project/aibrix)** routing | Least-latency scored pods by a lifetime average, so a pod that had slowed down kept winning traffic for about 10 minutes after 100,000 requests. A one-minute window, with fallbacks for quiet pods and engine restarts, cuts that to 15 seconds; the change covers all three schedulers that used the lifetime mean. The maintainer reproduced the analysis before merging. [Case study →](https://github.com/dilipna/llm-serving-case-studies/tree/main/aibrix-routing) | **merged** · [#3327](https://github.com/vllm-project/aibrix/pull/3327) (from my issue [#3297](https://github.com/vllm-project/aibrix/issues/3297)) |
+| **[Temporal](https://github.com/temporalio/ai-integrations)** · OpenAI Agents plugin | Leaving a stateful MCP block before its session started failed the whole run with a bare `CancelledError`. The fix is gated with a replay patch so running workflows keep replaying. | **merged** · [#564](https://github.com/temporalio/ai-integrations/pull/564) |
+| **[Reflex](https://github.com/reflex-dev/reflex)** · string vars | `title()` and `capitalize()` compiled to JavaScript that disagreed with Python for digraphs, ligatures, `ß`, Georgian and Greek text. | **merged** · [#8041](https://github.com/reflex-dev/reflex/pull/8041), [#8071](https://github.com/reflex-dev/reflex/pull/8071) |
+| **[Prime Intellect](https://github.com/PrimeIntellect-ai/verifiers)** · verifiers | A Claude reply that ran into the context window wasn't counted as truncated, so those traces looked like clean finishes. | **merged** · [#3264](https://github.com/PrimeIntellect-ai/verifiers/pull/3264) |
+| **[DBOS](https://github.com/dbos-inc/dbos-transact-py)** · SQLite backend | On Python 3.12 with an older SQLite (Debian 12 images), workflow inserts failed with a NOT NULL error, because the timestamp function was chosen by Python version instead of SQLite version. | **merged** · [#980](https://github.com/dbos-inc/dbos-transact-py/pull/980) |
+| **[Oumi](https://github.com/oumi-ai/oumi)** · remote inference | `requests_per_minute` didn't count requests still in flight, and cancelling `generate()` left its HTTP requests running. | **merged** · [#2774](https://github.com/oumi-ai/oumi/pull/2774), [#2775](https://github.com/oumi-ai/oumi/pull/2775) |
+| **[SingleStore](https://github.com/singlestore-labs/singlestoredb-python)** · Python SDK | Vector columns broke without numpy, a `+` in a password turned into a space, and the HTTP cursor returned rows twice after `fetchall()`. | **merged** · [#176](https://github.com/singlestore-labs/singlestoredb-python/pull/176), [#177](https://github.com/singlestore-labs/singlestoredb-python/pull/177), [#180](https://github.com/singlestore-labs/singlestoredb-python/pull/180) |
+| **[ClickHouse](https://github.com/ClickHouse/loom)** · Loom | The Memories page's Pinned and Conflicted filters only looked at the memories already loaded, not the whole namespace. | **merged** · [#1137](https://github.com/ClickHouse/loom/pull/1137) |
+| **[Weights & Biases](https://github.com/wandb/rai-toolkit)** · rai-toolkit | An unknown dataset name in `rai assess` crashed with a traceback and exit code 1, the same code a FAIL verdict returns. | **merged** · [#139](https://github.com/wandb/rai-toolkit/pull/139) |
+| **[AIBrix](https://github.com/vllm-project/aibrix)** routing (vLLM project) | Least-latency scored pods by a lifetime average, so a pod that had slowed down kept winning traffic for about 10 minutes after 100,000 requests. A one-minute window, with fallbacks for quiet pods and engine restarts, cuts that to 15 seconds; the change covers all three schedulers that used the lifetime mean. The maintainer reproduced the analysis before merging. [Case study →](https://github.com/dilipna/llm-serving-case-studies/tree/main/aibrix-routing) | **merged** · [#3327](https://github.com/vllm-project/aibrix/pull/3327) (from my issue [#3297](https://github.com/vllm-project/aibrix/issues/3297)) |
 | **AIBrix** metrics | An empty histogram was exported as a real p50/p90/p99, so dashboards showed latencies that never happened. | **merged** · [#3290](https://github.com/vllm-project/aibrix/pull/3290) |
-| **[vLLM](https://github.com/vllm-project/vllm)** scheduler | With speculative decoding, a request that could not fit its draft tokens preempted another request. Dropping the drafts first cut preemptions from 72.5 to 54.0 in a small local benchmark, with token-identical outputs. | open · [#63079](https://github.com/vllm-project/vllm/pull/63079) |
-| **vLLM** streaming | Reproduced a streaming bug and validated another author's fix on a GPU: 18 of 640 requests broken before, 0 of 640 after. The author cited the numbers to request review. | [validation on #62726](https://github.com/vllm-project/vllm/pull/62726#issuecomment-6304402477) |
-| **AIBrix** batch | One `NaN` latency in a response leaves the adaptive concurrency controller at full load while the engine slows 50x. | issue [#3339](https://github.com/vllm-project/aibrix/issues/3339) accepted · fix [#3350](https://github.com/vllm-project/aibrix/pull/3350) open |
-| **[Ray](https://github.com/ray-project/ray)** Data LLM | The documented "-1 means unlimited" setting crashed the vLLM engine stage, and error rows lost their prompt; mocked tests hid both. | open · [#67460](https://github.com/ray-project/ray/pull/67460) |
-| **[GuideLLM](https://github.com/vllm-project/guidellm)** | Non-streaming requests were counted as 0 ms inter-token latency samples. | open · [#1406](https://github.com/vllm-project/guidellm/pull/1406) |
-| **[CodeCarbon](https://github.com/mlco2/codecarbon)** | Country carbon intensities were 2 to 4 years old. A script now rebuilds them from the maintained dataset. | open · [#1468](https://github.com/mlco2/codecarbon/pull/1468) |
+| **[GuideLLM](https://github.com/vllm-project/guidellm)** (vLLM project) | Non-streaming requests were counted as 0 ms inter-token latency samples. | **merged** · [#1406](https://github.com/vllm-project/guidellm/pull/1406) |
+| **[CodeCarbon](https://github.com/mlco2/codecarbon)** | Country carbon intensities were 2 to 4 years old. A script now rebuilds them from Our World in Data. | **merged** · [#1468](https://github.com/mlco2/codecarbon/pull/1468) |
+
+**In review:** a [vLLM](https://github.com/vllm-project/vllm/pull/63079) scheduler change that drops draft tokens instead of preempting a request under KV-cache pressure (72.5 → 54.0 preemptions, token-identical outputs) · structured tool outputs for [Temporal](https://github.com/temporalio/ai-integrations/pull/715) activities · [PyTorch torchtitan](https://github.com/pytorch/torchtitan/pull/6616) download patterns · a [Ray Data LLM](https://github.com/ray-project/ray/pull/67460) crash on a documented setting · sentence splitting for Armenian and Lao in [Pipecat](https://github.com/pipecat-ai/pipecat/pull/7040) · more fixes at [Reflex](https://github.com/reflex-dev/reflex/pull/8205) and [Prime Intellect](https://github.com/PrimeIntellect-ai/verifiers/pull/3381). I also reproduced a vLLM streaming bug and [validated another author's fix](https://github.com/vllm-project/vllm/pull/62726#issuecomment-6304402477) on a GPU (18 of 640 requests broken before, 0 after).
 
 **[llm-bench-wire-audit](https://github.com/dilipna/llm-bench-wire-audit)**: a logging proxy that checks what `vllm bench serve`, GuideLLM and AIPerf report against what actually crossed the wire. Where definitions match they agree with the wire within a few percent. Under an injected 300 ms stall, one tool's p99 inter-token latency reads 311 ms and another's reads 16.6 ms, because one averages per request and one does not.
 
-<sub>Statuses checked 2026-10-31.</sub>
+<sub>Statuses checked 2026-12-09.</sub>
 
 ### `proof > adjectives`
 
@@ -114,7 +120,7 @@ OBSERVABILITY Langfuse · OpenTelemetry · MLflow · Evidently · CI/CD
       srcset="https://raw.githubusercontent.com/dilipna/dilipna/output/github-contribution-grid-snake.svg"
     />
     <img
-      alt="Dilip Nallamasa contribution snake"
+      alt="Contribution snake"
       src="https://raw.githubusercontent.com/dilipna/dilipna/output/github-contribution-grid-snake.svg"
     />
   </picture>
